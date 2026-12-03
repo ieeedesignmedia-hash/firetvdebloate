@@ -9,13 +9,20 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: tools/cy-gradle.sh :app:assembleRelease
-      - run: sudo apt-get install -y adb
-      - run: sudo apt-get install -y adb
-      - run: bash vendor/dumbtv/launcher/install.sh --build || true
+      - run: |
+          cat > /tmp/fakeadb <<'FAKE'
+          #!/bin/bash
+          for a in "$@"; do
+            if [ "$a" = get-state ]; then echo device; exit 0; fi
+          done
+          echo Success
+          FAKE
+          chmod +x /tmp/fakeadb
+          ADB=/tmp/fakeadb bash vendor/dumbtv/launcher/install.sh --build || true
       - run: find . -name "*.apk" -not -path "*/intermediates/*"
       - uses: actions/upload-artifact@v4
         with:
           name: apks
           path: |
             vendor/cleanyourtv/launcher/app/build/outputs/apk/release/*.apk
-            vendor/dumbtv/**/build/outputs/apk/**/*.apk
+            vendor/dumbtv/**/build/dumbtv-home*.apk
