@@ -9,6 +9,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: tools/cy-gradle.sh :app:assembleRelease
+      - run: sudo apt-get install -y adb
       - run: bash vendor/dumbtv/launcher/install.sh --build || true
       - run: find . -name "*.apk" -not -path "*/intermediates/*"
       - uses: actions/upload-artifact@v4
